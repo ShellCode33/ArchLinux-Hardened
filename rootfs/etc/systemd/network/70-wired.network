@@ -4,6 +4,9 @@ Name=en*
 [Network]
 DHCP=ipv4
 
+# Preserve the DHCP lease during brief Ethernet link drops on resume.
+IgnoreCarrierLoss=3s
+
 # Wired networks are trusted: use their DNS for all names.
 Domains=~.
 DNSDefaultRoute=yes

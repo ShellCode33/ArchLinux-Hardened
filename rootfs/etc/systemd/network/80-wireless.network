@@ -4,7 +4,10 @@ Type=wlan
 [Network]
 DHCP=ipv4
 
-# Wi-Fi networks are untrusted: use the global strict Quad9 DoT policy.
+# Preserve the DHCP lease during brief Ethernet link drops on resume.
+IgnoreCarrierLoss=3s
+
+# Wi-Fi networks are untrusted: use the global strict DoT policy.
 DNSDefaultRoute=no
 DNSOverTLS=yes
 
