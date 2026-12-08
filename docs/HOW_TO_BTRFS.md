@@ -2,9 +2,15 @@
 
 The UUID, subvolume names, and data paths below are examples. Substitute the values for your filesystem. Run one command at a time and stop if a command fails.
 
-## Create a top-level subvolume
+## Mount the Btrfs top level at `/mnt`
 
-These steps assume the Btrfs top level (subvolume ID 5) is mounted at `/mnt`. You can use that mount on a running system while its other subvolumes stay mounted. [Btrfs subvolume documentation](https://btrfs.readthedocs.io/en/latest/btrfs-subvolume.html)
+Use `subvolid=5` to mount the Btrfs top level even if the filesystem has a different default subvolume. You can do this while its other subvolumes stay mounted. [Btrfs subvolume documentation](https://btrfs.readthedocs.io/en/latest/btrfs-subvolume.html)
+
+Make sure `/mnt` is empty and unused. The installer uses `/dev/mapper/archlinux` for the unlocked Btrfs device. Substitute your device if it differs.
+
+```sh
+sudo mount -t btrfs -o subvolid=5 /dev/mapper/archlinux /mnt
+```
 
 Check that the mount shows `/` in the `FSROOT` column.
 
@@ -12,7 +18,11 @@ Check that the mount shows `/` in the `FSROOT` column.
 findmnt --mountpoint /mnt -o TARGET,SOURCE,FSROOT
 ```
 
-Create the new subvolume after confirming the mount.
+When you finish working with the top-level mount, run `sudo umount /mnt`.
+
+## Create a top-level subvolume
+
+Mount the Btrfs top level at `/mnt` and verify it as shown above, then create the new subvolume.
 
 ```sh
 sudo btrfs subvolume create /mnt/@example-data
