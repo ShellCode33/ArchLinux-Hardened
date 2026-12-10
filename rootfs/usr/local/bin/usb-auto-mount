@@ -105,7 +105,7 @@ def parse_device_variables(block_device: str) -> dict[str, str]:
     for line in proc.stdout.decode().splitlines():
         key, value = line.split("=", maxsplit=1)
 
-        if value[0] == "'" and value[-1] == "'":
+        if value.startswith("'") and value.endswith("'"):
             value = value[1:-1]
 
         device_variables[key] = value
@@ -123,13 +123,11 @@ def find_luks_key_path(partition_uuid: str) -> str | None:
                 continue
 
             tokens = line.split()
-            uuid = tokens[1]
-            luks_key_path = tokens[2]
-
-            if not uuid.startswith("UUID="):
+            if len(tokens) < 3 or tokens[1] != f"UUID={partition_uuid}":
                 continue
 
-            if uuid.endswith(partition_uuid):
+            luks_key_path = tokens[2]
+            if luks_key_path not in {"none", "-"}:
                 return luks_key_path
 
     return None
@@ -166,7 +164,10 @@ def find_mount_point(block_device: str) -> str | None:
 def handle_auto_mount(block_device: str) -> None:
 
     device_variables = parse_device_variables(block_device)
-    partition_uuid = device_variables["ID_FS_UUID"]
+    partition_uuid = device_variables.get("ID_FS_UUID")
+    if not partition_uuid:
+        return
+
     luks_key_path = find_luks_key_path(partition_uuid)
 
     if luks_key_path:
